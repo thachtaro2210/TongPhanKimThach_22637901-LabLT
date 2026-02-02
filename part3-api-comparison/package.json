@@ -1,0 +1,29 @@
+{
+  "name": "api-comparison-demo",
+  "version": "1.0.0",
+  "description": "So sánh REST vs gRPC vs GraphQL APIs",
+  "main": "index.js",
+  "scripts": {
+    "start:rest": "node rest-api/server.js",
+    "start:grpc": "node grpc-api/server.js",
+    "start:graphql": "node graphql-api/server.js",
+    "start": "concurrently \"npm run start:rest\" \"npm run start:grpc\" \"npm run start:graphql\"",
+    "proto:gen": "grpc_tools_node_protoc --js_out=import_style=commonjs,binary:./grpc-api/proto --grpc_out=grpc_js:./grpc-api/proto --plugin=protoc-gen-grpc=./node_modules/.bin/grpc_tools_node_protoc_plugin -I ./grpc-api/proto ./grpc-api/proto/*.proto",
+    "test": "node test-comparison.js"
+  },
+  "keywords": ["rest", "grpc", "graphql", "api", "comparison"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "@grpc/grpc-js": "^1.9.13",
+    "@grpc/proto-loader": "^0.7.10",
+    "apollo-server-express": "^3.13.0",
+    "graphql": "^16.8.1",
+    "axios": "^1.6.2"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "grpc-tools": "^1.12.4"
+  }
+}

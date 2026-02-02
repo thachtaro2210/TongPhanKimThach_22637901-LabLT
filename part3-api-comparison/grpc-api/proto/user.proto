@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package user;
+
+service UserService {
+  // Get single user
+  rpc GetUser (UserRequest) returns (User);
+  
+  // Get user with all posts
+  rpc GetUserWithPosts (UserRequest) returns (UserWithPosts);
+  
+  // Stream all users (server streaming)
+  rpc StreamUsers (Empty) returns (stream User);
+  
+  // Create user
+  rpc CreateUser (CreateUserRequest) returns (User);
+  
+  // Bi-directional streaming example
+  rpc StreamChat (stream ChatMessage) returns (stream ChatMessage);
+}
+
+message Empty {}
+
+message UserRequest {
+  int32 id = 1;
+}
+
+message User {
+  int32 id = 1;
+  string name = 2;
+  string email = 3;
+  int32 age = 4;
+}
+
+message Post {
+  int32 id = 1;
+  int32 userId = 2;
+  string title = 3;
+  string content = 4;
+  repeated Comment comments = 5;
+}
+
+message Comment {
+  int32 id = 1;
+  int32 postId = 2;
+  string text = 3;
+  string author = 4;
+}
+
+message UserWithPosts {
+  int32 id = 1;
+  string name = 2;
+  string email = 3;
+  int32 age = 4;
+  repeated Post posts = 5;
+}
+
+message CreateUserRequest {
+  string name = 1;
+  string email = 2;
+  int32 age = 3;
+}
+
+message ChatMessage {
+  string user = 1;
+  string message = 2;
+  int64 timestamp = 3;
+}

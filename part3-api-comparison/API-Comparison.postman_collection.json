@@ -1,0 +1,574 @@
+{
+  "info": {
+    "name": "Part 3: REST vs GraphQL API Comparison",
+    "description": "So sánh REST và GraphQL APIs (gRPC không chạy được trên Postman)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Checks",
+      "item": [
+        {
+          "name": "REST API - Root",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": [""]
+            },
+            "description": "Check REST API và xem available endpoints"
+          },
+          "response": []
+        },
+        {
+          "name": "GraphQL API - Root",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4001/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": [""]
+            },
+            "description": "Check GraphQL API và xem example queries"
+          },
+          "response": []
+        }
+      ],
+      "description": "Kiểm tra APIs đang chạy"
+    },
+    {
+      "name": "REST API",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/api/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["api", "users"]
+            },
+            "description": "Lấy danh sách tất cả users"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/api/users/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["api", "users", "1"]
+            },
+            "description": "Lấy user theo ID\n\n⚠️ REST Problem: Lấy TẤT CẢ fields (id, name, email, age)\nDù có thể chỉ cần name và email → OVER-FETCHING"
+          },
+          "response": []
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Cooper\",\n  \"email\": \"alice@example.com\",\n  \"age\": 28\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4000/api/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["api", "users"]
+            },
+            "description": "Tạo user mới"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User's Posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/api/users/1/posts",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["api", "users", "1", "posts"]
+            },
+            "description": "Lấy posts của user\n\n⚠️ REST Problem: Đây là REQUEST THỨ 2 (sau khi get user)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Post by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/api/posts/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["api", "posts", "1"]
+            },
+            "description": "Lấy post theo ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Post's Comments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/api/posts/1/comments",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["api", "posts", "1", "comments"]
+            },
+            "description": "Lấy comments của post\n\n⚠️ REST Problem: REQUEST THỨ 3, 4, 5... cho mỗi post\n= N+1 PROBLEM!"
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Full (Single Endpoint)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/api/users/1/full",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["api", "users", "1", "full"]
+            },
+            "description": "✅ Custom endpoint: User + Posts + Comments trong 1 request\n\n⚠️ Nhưng vẫn lấy TẤT CẢ fields → OVER-FETCHING\nPhải tạo nhiều endpoints khác nhau cho các use cases khác"
+          },
+          "response": []
+        }
+      ],
+      "description": "REST API endpoints - traditional approach"
+    },
+    {
+      "name": "GraphQL API",
+      "item": [
+        {
+          "name": "Query: Get All Users",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { users { id name email age } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "Lấy tất cả users với GraphQL"
+          },
+          "response": []
+        },
+        {
+          "name": "Query: Get User by ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { user(id: 1) { id name email age } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "Lấy user theo ID với tất cả fields"
+          },
+          "response": []
+        },
+        {
+          "name": "Query: User - ONLY Name & Email (No Over-fetching)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { user(id: 1) { name email } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "✅ Chỉ lấy name và email - KHÔNG lấy thừa!\n\nSo với REST: REST bắt buộc trả về TẤT CẢ fields"
+          },
+          "response": []
+        },
+        {
+          "name": "Query: User + Posts (Single Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { user(id: 1) { name email posts { id title content } } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "✅ User + Posts trong 1 REQUEST!\n\nSo với REST: Cần 2 requests (GET /users/1 + GET /users/1/posts)"
+          },
+          "response": []
+        },
+        {
+          "name": "Query: User + Posts + Comments (Single Request!)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { user(id: 1) { id name email posts { id title content comments { id text author } } } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "🔥 User + Posts + Comments trong 1 REQUEST DUY NHẤT!\n\nSo với REST: \n- GET /users/1\n- GET /users/1/posts\n- GET /posts/1/comments\n- GET /posts/2/comments\n= 4+ requests (N+1 problem)"
+          },
+          "response": []
+        },
+        {
+          "name": "Query: Mobile Optimized (Only Needed Fields)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { user(id: 1) { name posts { title } } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "📱 Mobile optimization:\n- Chỉ lấy name (không lấy email, age, id)\n- Chỉ lấy title (không lấy content)\n\n✅ Minimize bandwidth cho mobile!\n\nPayload size: ~200 bytes\nREST equivalent: ~500 bytes"
+          },
+          "response": []
+        },
+        {
+          "name": "Query: Search Users by Name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { searchUsers(name: \\\"John\\\") { id name email } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "Search users by name"
+          },
+          "response": []
+        },
+        {
+          "name": "Query: All Users with Posts & Comments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { users { name posts { title comments { text author } } } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "🔥 Complex nested query - TẤT CẢ users + posts + comments\n\nTrong 1 REQUEST DUY NHẤT!\n\nREST equivalent: 10+ requests"
+          },
+          "response": []
+        },
+        {
+          "name": "Mutation: Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { createUser(name: \\\"Charlie Brown\\\", email: \\\"charlie@example.com\\\", age: 32) { id name email age } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "Tạo user mới với GraphQL mutation"
+          },
+          "response": []
+        },
+        {
+          "name": "Mutation: Create Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { createPost(userId: 1, title: \\\"New Post\\\", content: \\\"This is a new post\\\") { id title content } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "Tạo post mới"
+          },
+          "response": []
+        },
+        {
+          "name": "Mutation: Create Comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation { createComment(postId: 1, text: \\\"Great post!\\\", author: \\\"Alice\\\") { id text author } }\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4001/graphql",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4001",
+              "path": ["graphql"]
+            },
+            "description": "Tạo comment mới"
+          },
+          "response": []
+        }
+      ],
+      "description": "GraphQL API - flexible queries"
+    },
+    {
+      "name": "Comparison Scenarios",
+      "item": [
+        {
+          "name": "[REST] Scenario: Get User + Posts + Comments",
+          "item": [
+            {
+              "name": "Step 1: Get User",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:4000/api/users/1",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "4000",
+                  "path": ["api", "users", "1"]
+                },
+                "description": "❌ Request 1/4+"
+              },
+              "response": []
+            },
+            {
+              "name": "Step 2: Get User's Posts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:4000/api/users/1/posts",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "4000",
+                  "path": ["api", "users", "1", "posts"]
+                },
+                "description": "❌ Request 2/4+"
+              },
+              "response": []
+            },
+            {
+              "name": "Step 3: Get Post 1 Comments",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:4000/api/posts/1/comments",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "4000",
+                  "path": ["api", "posts", "1", "comments"]
+                },
+                "description": "❌ Request 3/4+"
+              },
+              "response": []
+            },
+            {
+              "name": "Step 4: Get Post 2 Comments",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:4000/api/posts/2/comments",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "4000",
+                  "path": ["api", "posts", "2", "comments"]
+                },
+                "description": "❌ Request 4/4+\n\n⚠️ PROBLEM: N+1 queries, multiple round trips"
+              },
+              "response": []
+            }
+          ],
+          "description": "REST cần 4+ requests cho scenario này"
+        },
+        {
+          "name": "[GraphQL] Scenario: Get User + Posts + Comments",
+          "item": [
+            {
+              "name": "Single Query - All Data!",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"query { user(id: 1) { name email posts { title comments { text author } } } }\"\n}"
+                },
+                "url": {
+                  "raw": "http://localhost:4001/graphql",
+                  "protocol": "http",
+                  "host": ["localhost"],
+                  "port": "4001",
+                  "path": ["graphql"]
+                },
+                "description": "✅ CHỈ 1 REQUEST DUY NHẤT!\n\nLấy đủ data như REST (4 requests) nhưng:\n- Single request\n- Chỉ lấy fields cần thiết\n- Faster, less bandwidth"
+              },
+              "response": []
+            }
+          ],
+          "description": "GraphQL chỉ cần 1 request!"
+        }
+      ],
+      "description": "So sánh trực tiếp REST vs GraphQL"
+    }
+  ],
+  "variable": [
+    {
+      "key": "restAPI",
+      "value": "http://localhost:4000",
+      "type": "string"
+    },
+    {
+      "key": "graphqlAPI",
+      "value": "http://localhost:4001",
+      "type": "string"
+    }
+  ]
+}
