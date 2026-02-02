@@ -1,0 +1,313 @@
+{
+  "info": {
+    "name": "Part 2: Fault Tolerance Patterns",
+    "description": "Test collection cho Retry, Circuit Breaker, Rate Limiter, và Bulkhead patterns",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Checks",
+      "item": [
+        {
+          "name": "Service A - Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["health"]
+            },
+            "description": "Kiểm tra Service A đang chạy"
+          },
+          "response": []
+        },
+        {
+          "name": "Service B - Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["health"]
+            },
+            "description": "Kiểm tra Service B đang chạy"
+          },
+          "response": []
+        },
+        {
+          "name": "Service A - Root (All Endpoints)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": [""]
+            },
+            "description": "Xem danh sách tất cả endpoints"
+          },
+          "response": []
+        }
+      ],
+      "description": "Kiểm tra health của services"
+    },
+    {
+      "name": "1. Retry Pattern",
+      "item": [
+        {
+          "name": "Test Retry Pattern - Single Call",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/retry-demo",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["retry-demo"]
+            },
+            "description": "Service B có 30% fail rate. Retry pattern sẽ tự động thử lại tối đa 3 lần.\n\n✅ Nếu thành công: Trả về data từ Service B\n❌ Nếu thất bại: Failed after all retries"
+          },
+          "response": []
+        },
+        {
+          "name": "Service B - Direct Call (30% Fail)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/data",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "data"]
+            },
+            "description": "Gọi trực tiếp Service B (không có retry). 30% chance sẽ fail.\n\nChạy nhiều lần để thấy sự khác biệt!"
+          },
+          "response": []
+        }
+      ],
+      "description": "Test retry pattern - tự động thử lại khi request fail"
+    },
+    {
+      "name": "2. Circuit Breaker Pattern",
+      "item": [
+        {
+          "name": "Test Circuit Breaker - Single Call",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/circuit-breaker-demo",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["circuit-breaker-demo"]
+            },
+            "description": "Gọi slow endpoint qua circuit breaker.\n\n- Nếu nhiều requests fail → Circuit OPEN\n- Circuit OPEN → Fail fast, không gọi Service B\n- Sau 10s → Circuit HALF_OPEN (thử lại)\n\n💡 Chạy 10 lần liên tục để trigger circuit breaker!"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Circuit Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/circuit-status",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["circuit-status"]
+            },
+            "description": "Xem trạng thái hiện tại của Circuit Breaker:\n- CLOSED: Bình thường\n- OPEN: Service đang fail, không gọi nữa\n- HALF_OPEN: Đang thử lại"
+          },
+          "response": []
+        },
+        {
+          "name": "Service B - Slow Endpoint",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/slow",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "slow"]
+            },
+            "description": "Endpoint chậm (0-5 giây random) để test circuit breaker"
+          },
+          "response": []
+        }
+      ],
+      "description": "Test circuit breaker - ngăn cascading failures"
+    },
+    {
+      "name": "3. Rate Limiter Pattern",
+      "item": [
+        {
+          "name": "Test Rate Limiter - User 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/rate-limiter-demo/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["rate-limiter-demo", "1"]
+            },
+            "description": "Test rate limiter với User ID 1.\n\nLimits:\n- Max 2 concurrent requests\n- Min 1 second giữa mỗi request\n- Max 10 requests mỗi phút\n\n💡 Chạy nhiều lần nhanh → sẽ bị queue/throttle!"
+          },
+          "response": []
+        },
+        {
+          "name": "Test Rate Limiter - User 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/rate-limiter-demo/2",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["rate-limiter-demo", "2"]
+            },
+            "description": "Test với User ID 2"
+          },
+          "response": []
+        },
+        {
+          "name": "Test Rate Limiter - User 3",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/rate-limiter-demo/3",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["rate-limiter-demo", "3"]
+            },
+            "description": "Test với User ID 3"
+          },
+          "response": []
+        }
+      ],
+      "description": "Test rate limiter - giới hạn số requests"
+    },
+    {
+      "name": "4. Bulkhead Pattern",
+      "item": [
+        {
+          "name": "Test Bulkhead - Critical Pool",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/bulkhead-demo/critical",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["bulkhead-demo", "critical"]
+            },
+            "description": "Critical pool:\n- 5 concurrent slots\n- Min 100ms giữa requests\n\n✅ Nhanh, priority cao"
+          },
+          "response": []
+        },
+        {
+          "name": "Test Bulkhead - Normal Pool",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/bulkhead-demo/normal",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["bulkhead-demo", "normal"]
+            },
+            "description": "Normal pool:\n- 2 concurrent slots\n- Min 200ms giữa requests\n\n🔶 Trung bình"
+          },
+          "response": []
+        },
+        {
+          "name": "Test Bulkhead - Heavy Pool",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/bulkhead-demo/heavy",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["bulkhead-demo", "heavy"]
+            },
+            "description": "Heavy pool:\n- 1 concurrent slot\n- Min 500ms giữa requests\n\n⚠️ Chậm, resource-intensive\n\n💡 Chạy heavy pool KHÔNG ảnh hưởng critical pool!"
+          },
+          "response": []
+        },
+        {
+          "name": "Service B - Heavy Computation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/api/heavy",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "heavy"]
+            },
+            "description": "Heavy computation endpoint - mất vài giây"
+          },
+          "response": []
+        }
+      ],
+      "description": "Test bulkhead - cô lập resources"
+    },
+    {
+      "name": "5. Combined Pattern",
+      "item": [
+        {
+          "name": "Test Combined (All Patterns)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/combined-demo",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["combined-demo"]
+            },
+            "description": "Sử dụng TẤT CẢ patterns cùng lúc:\n1. Rate Limiter (limit requests)\n2. Circuit Breaker (fail fast)\n3. Retry (auto retry)\n\n🔥 Production-ready pattern!"
+          },
+          "response": []
+        }
+      ],
+      "description": "Test kết hợp tất cả patterns"
+    }
+  ],
+  "variable": [
+    {
+      "key": "serviceA",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "serviceB",
+      "value": "http://localhost:3001",
+      "type": "string"
+    }
+  ]
+}
